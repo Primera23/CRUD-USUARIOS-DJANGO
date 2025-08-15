@@ -1,30 +1,39 @@
 from django.shortcuts import render , redirect
 from .models import Usuario, Profesion
 from django.contrib import messages
+from .forms import UsuarioForm
+from django.forms.models import model_to_dict  # Asegúrate de importar esto
+
 # Create your views here.
 
 def inicio(request):
     Usuarios = Usuario.objects.all()
     Profesiones = Profesion.objects.all()
+    form = UsuarioForm()
     print(Usuarios)
     messages.success(request,'Usuarios Listados')
-    return render(request,'gestionUsuarios.html', {'usuarios': Usuarios,'profesiones':Profesiones})
+    return render(request,'gestionUsuarios.html', {
+    'usuarios': Usuarios,
+    'profesiones':Profesiones,
+    'form': form})
+
 
 def crearUsuario(request):
-    nombre = request.POST['txtNombre']
-    celular = request.POST['numCelular']
-    profesion_id = request.POST['txtProfesion1']
-    print(nombre,celular,profesion_id)
-
-    profesion_obj = Profesion.objects.get(id=profesion_id)
-
-    Usuarios = Usuario.objects.create(
-            nombre=nombre,
-            telefono=celular,
-            profesion=profesion_obj  # aquí sí pasas el objeto
-        )
-    messages.success(request,'Usuario Registrado con exito')
-    return redirect('/')
+    if request.method == 'POST':
+        form = UsuarioForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Usuario registrado con éxito')
+            return redirect('/')
+        else:
+            messages.error(request, 'Por favor corrige los errores del formulario')
+            Usuarios = Usuario.objects.all()
+            Profesiones = Profesion.objects.all()
+            return render(request, 'gestionUsuarios.html', {
+                'form': form,
+                'usuarios': Usuarios,
+                'profesiones': Profesiones
+            })
 
 def edicionUsuario(request,id):
     usuario = Usuario.objects.get(id=id)
@@ -62,6 +71,7 @@ def editarProfesion(request):
     id = request.POST['numIdP']
     profesionP = request.POST['txtProfesion']
     profesion = Profesion.objects.get(id=id)
+    print(model_to_dict(profesion)) 
     profesion.profesion = profesionP
     profesion.save()
     messages.success(request,'Profesion Editada')

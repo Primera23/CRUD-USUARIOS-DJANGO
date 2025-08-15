@@ -17,26 +17,37 @@
         <h2>Gestion de Usuarios</h2>
         <div class="card">
             <div class="card-body">
-                <form action="/registrarUsuarios/" method="post">{% csrf_token %}
-                    
-                    <div class="form-group">
-                        <input type="text" name="txtNombre" id="txtNombre" class="form-control" placeholder="Nombre"  maxlength="50" required>
-                    </div>
-                    <div class="form-group">
-                        <input type="text" name="numCelular" id="numCelular" class="form-control" placeholder="# de celular" required>
-                    </div>
-                    
-                    <label for="txtProfesion1">Profesion</label>
-                    <select name="txtProfesion1">
-                        
-                        {% for p in profesiones %}
-                            <option value="{{ p.id }}">{{ p.profesion }}</option>
-                        {% endfor %}
-                    </select>
+                <form action="/registrarUsuarios/" method="post">
+                    {% csrf_token %}
 
-                    
                     <div class="form-group">
-                        <button type="submit" class="btn btn-success btn-block text-white">Guardar</button>
+                        {{ form.nombre.label_tag }}
+                        {{ form.nombre }}
+                        {% if form.nombre.errors %}
+                            <div class="text-danger">
+                                {{ form.nombre.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.telefono.label_tag }}
+                        {{ form.telefono }}
+                        {% if form.telefono.errors %}
+                            <div class="text-danger">
+                                {{ form.telefono.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.profesion.label_tag }}
+                        {{ form.profesion }}
+                        {{ form.profesion.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-success">Guardar</button>
                     </div>
                 </form>
             </div>
